@@ -5,14 +5,16 @@ require 'qiniu'
 require 'rspec'
 require 'webmock'
 
-if RUBY_ENGINE == 'jruby' && Gem::Version.create(RUBY_VERSION) < Gem::Version::create('2.3.0')
-  # Do nothing
-else
-  require 'simplecov'
-  require 'codecov'
+BUCKET = ENV['BUCKET'] || 'rubysdk'
+BUCKET_NA0 = ENV['BUCKET_NA0'] || 'rubysdk-na0'
+BUCKET_BC = ENV['BUCKET_BC'] || 'rubysdk-bc'
 
+if RUBY_ENGINE != 'jruby' && Gem::Version.create(RUBY_VERSION) >= Gem::Version::create('2.5.0')
+  require 'simplecov'
+  require 'simplecov-cobertura'
+
+  SimpleCov.formatter = SimpleCov::Formatter::CoberturaFormatter
   SimpleCov.start
-  SimpleCov.formatter = SimpleCov::Formatter::Codecov
 end
 
 RSpec.configure do |config|

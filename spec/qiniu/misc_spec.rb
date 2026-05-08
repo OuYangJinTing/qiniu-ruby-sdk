@@ -10,7 +10,7 @@ module Qiniu
     describe Misc do
 
       before :all do
-        @bucket = 'rubysdk'
+        @bucket = BUCKET
       end
 
       after :all do

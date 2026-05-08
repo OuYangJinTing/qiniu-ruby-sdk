@@ -17,27 +17,6 @@ module Qiniu
       AUTHORIZATION_PREFIX_QBOX = 'QBox '.freeze
       AUTHORIZATION_PREFIX_QINIU = 'Qiniu '.freeze
 
-      class << self
-        def calculate_deadline(expires_in, deadline = nil)
-          ### 授权期计算
-          if expires_in.is_a?(Integer) && expires_in > 0 then
-            # 指定相对时间，单位：秒
-            return Time.now.to_i + expires_in
-          elsif deadline.is_a?(Integer) then
-            # 指定绝对时间，常用于调试和单元测试
-            return deadline
-          end
-
-          # 默认授权期1小时
-          return Time.now.to_i + DEFAULT_AUTH_SECONDS
-        end # calculate_deadline
-
-        def calculate_hmac_sha1_digest(sk, str)
-          raise ArgumentError, "Please set Qiniu's access_key and secret_key before authorize any tokens." if sk.nil?
-          OpenSSL::HMAC.digest(OpenSSL::Digest.new('sha1'), sk, str)
-        end
-      end # class << self
-
       class PutPolicy
         private
         def initialize(bucket,
@@ -96,13 +75,11 @@ module Qiniu
             @scope = "#{bucket}:#{key}"
           end
 
-          if Config.settings[:multi_region]
-            begin
-              @uphosts = Config.host_manager.up_hosts(bucket)
-              @global = Config.host_manager.global(bucket)
-            rescue
-              # Do nothing
-            end
+          begin
+            @uphosts = Config.host_manager.up_hosts(bucket)
+            @global = Config.host_manager.global(bucket)
+          rescue
+            # Do nothing
           end
         end # scope!
 
@@ -161,6 +138,25 @@ module Qiniu
 
       class << self
         EMPTY_ARGS = {}
+
+        def calculate_deadline(expires_in, deadline = nil)
+          ### 授权期计算
+          if expires_in.is_a?(Integer) && expires_in > 0 then
+            # 指定相对时间，单位：秒
+            return Time.now.to_i + expires_in
+          elsif deadline.is_a?(Integer) then
+            # 指定绝对时间，常用于调试和单元测试
+            return deadline
+          end
+
+          # 默认授权期1小时
+          return Time.now.to_i + DEFAULT_AUTH_SECONDS
+        end # calculate_deadline
+
+        def calculate_hmac_sha1_digest(sk, str)
+          raise ArgumentError, "Please set Qiniu's access_key and secret_key before authorize any tokens." if sk.nil?
+          OpenSSL::HMAC.digest(OpenSSL::Digest.new('sha1'), sk, str)
+        end
 
         ### 生成下载授权URL
         def authorize_download_url(url, args = EMPTY_ARGS)

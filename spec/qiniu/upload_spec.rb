@@ -10,8 +10,6 @@ module Qiniu
   module Storage
     shared_examples "Upload Specs" do
       before :all do
-        Config.settings[:multi_region] = true
-
         @key = Digest::SHA1.hexdigest((Time.now.to_i+rand(100)).to_s)
         @key = make_unique_key_in_bucket(@key)
         puts "key=#{@key}"
@@ -480,7 +478,7 @@ module Qiniu
 
     describe 'for na0 bucket' do
       before :all do
-        @bucket = 'rubysdk-na0'
+        @bucket = BUCKET_NA0
       end
       include_examples 'Upload Specs'
     end

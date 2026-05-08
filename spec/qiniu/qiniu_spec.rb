@@ -9,9 +9,7 @@ module Qiniu
   describe Qiniu do
 
     before :all do
-      Config.settings[:multi_region] = true
-
-      @bucket = 'rubysdk-na0'
+      @bucket = BUCKET_NA0
       @test_image_bucket = @bucket
 
       @key = Digest::SHA1.hexdigest Time.now.to_s

@@ -74,8 +74,7 @@ module Qiniu
             :block_size      => 1024*1024*4,
             :chunk_size      => 1024*256,
             :enable_debug    => true,
-            :tmpdir          => Dir.tmpdir + File::SEPARATOR + 'QiniuRuby',
-            :multi_region    => true
+            :tmpdir          => Dir.tmpdir + File::SEPARATOR + 'QiniuRuby'
           }.freeze
         end
 

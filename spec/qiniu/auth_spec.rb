@@ -12,7 +12,7 @@ module Qiniu
     describe Auth do
 
       before :all do
-        @bucket = 'rubysdk'
+        @bucket = BUCKET
       end
       after :all do
       end
@@ -68,22 +68,21 @@ module Qiniu
           expect(code).to eq(200)
         end
 
-        it "should generate uphosts and global for multi_region" do
-          origin_multi_region = Config.settings[:multi_region]
-          begin
-            Config.settings[:multi_region] = true
-            ### 生成Key
-            key = 'a_private_file'
-            key = make_unique_key_in_bucket(key)
-            puts "key=#{key}"
+        it "should generate uphosts and global" do
+          ### 生成Key
+          key = 'a_private_file'
+          key = make_unique_key_in_bucket(key)
+          puts "key=#{key}"
 
-            ### 生成 PutPolicy
-            pp = Auth::PutPolicy.new(@bucket, key)
-            expect(pp.instance_variable_get(:@uphosts)).to eq ["upload.qiniup.com", "up.qiniup.com"]
-            expect(pp.instance_variable_get(:@global)).to be false
-          ensure
-            Config.settings[:multi_region] = origin_multi_region
-          end
+          ### 生成 PutPolicy
+          pp = Auth::PutPolicy.new(@bucket, key)
+          expect(pp.instance_variable_get(:@global)).to be false
+          uphosts = pp.instance_variable_get(:@uphosts)
+          expect(uphosts.size).to eq 2
+          patterns = [/^upload-.*\.qiniup\.com$/, /^up-.*\.qiniup\.com$/]
+          expect(uphosts).to satisfy { |hosts|
+            patterns.all? { |pat| hosts.any? { |host| host.match?(pat) } }
+          }
         end
       end
     end

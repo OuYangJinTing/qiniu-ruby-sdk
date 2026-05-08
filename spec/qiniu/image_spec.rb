@@ -10,7 +10,7 @@ module Qiniu
     describe Fop do
 
       before :all do
-        @bucket = 'rubysdk'
+        @bucket = BUCKET
         pic_fname = "image_logo_for_test.png"
         @key = make_unique_key_in_bucket(pic_fname)
 

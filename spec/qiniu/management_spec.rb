@@ -129,30 +129,18 @@ module Qiniu
       end
     end
 
-    describe 'When multi_region is disabled' do
+    describe 'for z0 bucket' do
       before :all do
-        Config.settings[:multi_region] = false
-        @bucket = 'rubysdk'
+        @bucket = BUCKET
       end
       include_examples 'Management Specs'
     end
 
-    describe 'When multi_region is enabled' do
-      describe 'for z0 bucket' do
-        before :all do
-          Config.settings[:multi_region] = true
-          @bucket = 'rubysdk'
-        end
-        include_examples 'Management Specs'
+    describe 'for z1 bucket' do
+      before :all do
+        @bucket = BUCKET_BC
       end
-
-      describe 'for z1 bucket' do
-        before :all do
-          Config.settings[:multi_region] = true
-          @bucket = 'rubysdk-bc'
-        end
-        include_examples 'Management Specs'
-      end
+      include_examples 'Management Specs'
     end
   end # module Storage
 end # module Qiniu

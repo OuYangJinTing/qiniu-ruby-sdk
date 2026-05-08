@@ -13,51 +13,31 @@ module Qiniu
     end
 
     def up_host(bucket, opts = {})
-      if !multi_region_support?
-        "#{extract_protocol(opts)}://up.qiniup.com"
-      elsif bucket
-        host = hosts(bucket)
-        "#{extract_protocol(opts)}://" + host.dig('up', 'acc', 'main', 0) rescue "#{extract_protocol(opts)}://" + host.dig('up', 'src', 'main', 0)
-      end
+      host = hosts(bucket)
+      "#{extract_protocol(opts)}://" + host.dig('up', 'acc', 'main', 0) rescue "#{extract_protocol(opts)}://" + host.dig('up', 'src', 'main', 0)
     end
 
     def fetch_host(bucket, opts = {})
-      if !multi_region_support?
-        "#{extract_protocol(opts)}://iovip.qbox.me"
-      elsif bucket
-        host = hosts(bucket)
-        "#{extract_protocol(opts)}://" + host.dig('io', 'acc', 'main', 0) rescue "#{extract_protocol(opts)}://" + host.dig('io', 'src', 'main', 0)
-      end
+      host = hosts(bucket)
+      "#{extract_protocol(opts)}://" + host.dig('io', 'acc', 'main', 0) rescue "#{extract_protocol(opts)}://" + host.dig('io', 'src', 'main', 0)
     end
 
     def up_hosts(bucket, opts = {})
-      if multi_region_support?
-        host = hosts(bucket)['up']
-        multi_region_hosts = []
-        multi_region_hosts |= host.dig('acc', 'main') || []
-        multi_region_hosts |= host.dig('src', 'main') || []
-        return multi_region_hosts
-      else
-        raise 'HostManager#up_hosts: multi_region must be enabled'
-      end
+      host = hosts(bucket)['up']
+      up_hosts = []
+      up_hosts |= host.dig('acc', 'main') || []
+      up_hosts |= host.dig('src', 'main') || []
+      up_hosts
     end
 
     def global(bucket, opts = {})
-      if multi_region_support?
-        !!hosts(bucket)['global']
-      else
-        raise 'HostManager#global: multi_region must be enabled'
-      end
+      !!hosts(bucket)['global']
     end
 
     private
 
     def extract_protocol(opts)
       (opts[:protocol] || @config[:protocol]).to_s
-    end
-
-    def multi_region_support?
-      @config[:multi_region]
     end
 
     def hosts(bucket)
